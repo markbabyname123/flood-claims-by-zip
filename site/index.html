@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Flood Risk &amp; Insurance Claims by ZIP — FEMA NFIP History</title>
+<meta name="description" content="Look up National Flood Insurance Program claims history, total paid, flood zones, active policies and typical premiums for any U.S. ZIP code, from FEMA OpenFEMA public data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f6; --surface:#ffffff; --surface2:#e3edf2; --ink:#10222e; --muted:#55707f;
+  --line:#c9d9e1; --navy:#0b2e44; --teal:#0e7c86; --teal-ink:#ffffff; --amber:#b96a00;
+  --red:#b42318; --green:#177245; --bar:#128091; --bar2:#f0a13c; --shadow:0 10px 30px rgba(11,46,68,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#08161f;--surface:#0f2431;--surface2:#16303f;--ink:#e8f2f7;--muted:#9db8c5;--line:#244453;--navy:#dceef7;--teal:#2bb3c0;--teal-ink:#04222a;--amber:#f0a13c;--red:#ff8a7a;--green:#5fd598;--bar:#2bb3c0;--bar2:#f0a13c;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.5;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit;min-height:44px}
+button{cursor:pointer}
+a{color:var(--teal)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+.hero{background:linear-gradient(160deg,#082638,#0b4356 62%,#0e7c86);color:#fff;margin:0 -18px;padding:34px 18px 30px}
+@media(prefers-color-scheme:dark){.hero{background:linear-gradient(160deg,#04141e,#083040 62%,#0a5561)}}
+.hero-in{max-width:1084px;margin:0 auto}
+.eyebrow{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem;color:#9fe3ea;margin:0 0 8px}
+h1{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;margin:0 0 12px;max-width:16ch}
+.lede{font-size:1.08rem;max-width:62ch;margin:0 0 22px;color:#e2f2f5}
+.search{display:flex;gap:10px;flex-wrap:wrap;max-width:640px}
+.search input{flex:1 1 200px;border:0;border-radius:12px;padding:0 16px;font-size:1.25rem;font-weight:700;letter-spacing:.06em;color:#10222e;background:#fff}
+.search button{background:#f0a13c;border:0;border-radius:12px;padding:0 24px;font-weight:800;color:#2a1800}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chips button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:600}
+.status{margin-top:16px;font-size:.92rem;color:#cdeaf0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.45rem;line-height:1.15}
+.stat span{color:var(--muted);font-size:.9rem}
+section{margin:34px 0}
+h2{font-family:"Source Serif 4",Georgia,serif;font-size:1.8rem;margin:0 0 8px}
+h3{margin:0 0 8px}
+.sub{color:var(--muted);max-width:72ch;margin:0 0 18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.result-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.result-head h2{font-size:2.1rem}
+.score{text-align:center;min-width:150px}
+.score-num{font-size:3rem;font-weight:800;line-height:1}
+.score-band{font-weight:800}
+.meter{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#2e9e6b,#f0a13c 55%,#d64541);border-radius:999px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}
+.kpi{background:var(--surface2);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:1.35rem}
+.kpi span{color:var(--muted);font-size:.88rem}
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:22px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:190px;border-bottom:2px solid var(--line);padding-top:18px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.col i{display:block;width:100%;max-width:34px;background:var(--bar);border-radius:5px 5px 0 0;min-height:2px}
+.col.peak i{background:var(--bar2)}
+.col em{font-style:normal;font-size:.72rem;color:var(--muted);margin-top:6px;writing-mode:vertical-rl}
+.col small{font-size:.72rem;font-weight:700}
+.zonerow{display:grid;grid-template-columns:64px 1fr 74px;gap:10px;align-items:center;margin:9px 0;font-size:.95rem}
+.zbar{height:14px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.zbar i{display:block;height:100%;background:var(--bar)}
+.note{background:var(--surface2);border-radius:12px;padding:14px 16px}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child{text-align:left}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface2)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:.85rem;background:var(--surface2)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:0 0 14px}
+.controls label{display:grid;gap:5px;font-weight:700}
+.controls input,.controls select{border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--surface);color:var(--ink)}
+.btn{background:var(--teal);color:var(--teal-ink);border:0;border-radius:10px;padding:0 18px;font-weight:800}
+.btn.secondary{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.zone{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.zone b{font-size:1.25rem}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.big{font-size:2rem;font-weight:800}
+pre{background:#082638;color:#dff4f8;border-radius:14px;padding:16px;white-space:pre-wrap;word-break:break-word;font-size:.85rem;line-height:1.45}
+ol li,ul li{margin:7px 0}
+footer{color:var(--muted);font-size:.92rem;border-top:1px solid var(--line);padding-top:18px}
+.error{color:var(--red);font-weight:700}
+@media(max-width:760px){
+  .stats,.kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2,.zones{grid-template-columns:1fr}
+  .panel{padding:17px}
+  table,thead,tbody,tr,td{display:block}
+  thead{display:none}
+  tbody tr{border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:8px 12px;background:var(--surface)}
+  td{border:0;display:flex;justify-content:space-between;gap:16px;text-align:right;padding:7px 0}
+  td::before{content:attr(data-label);color:var(--muted);font-weight:700;text-align:left}
+  td:first-child{font-size:1.05rem}
+  td:first-child::before{content:""}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><div class="hero-in">
+    <p class="eyebrow">FEMA OpenFEMA · NFIP public data</p>
+    <h1>Has this ZIP flooded before?</h1>
+    <p class="lede">Real National Flood Insurance Program claims history for any U.S. ZIP code — how many claims, how much was paid, which years and flood zones, how many policies are active now, and what they typically cost.</p>
+    <form class="search" id="searchForm">
+      <input id="zipInput" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="Enter ZIP code" aria-label="ZIP code" value="33611">
+      <button type="submit" id="searchBtn">Check flood history</button>
+    </form>
+    <div class="chips" id="chips"></div>
+    <p class="status" id="liveStatus">Featured ZIPs below are baked in from FEMA data as of Nov 16, 2026 (claims) and Nov 11, 2026 (policies). Any other ZIP is fetched live from the OpenFEMA API when you search.</p>
+  </div></header>
+
+  <div class="stats">
+    <div class="stat"><b id="natClaims">2,730,808</b><span>NFIP claims in the FEMA dataset (1978–2026)</span></div>
+    <div class="stat"><b id="featClaims">—</b><span>claims across the 12 featured ZIPs</span></div>
+    <div class="stat"><b id="featPaid">—</b><span>paid on those featured-ZIP claims</span></div>
+    <div class="stat"><b>Monthly</b><span>FEMA refresh cadence — this page queries the live API, no key needed</span></div>
+  </div>
+
+  <section aria-live="polite">
+    <div class="panel" id="resultPanel"></div>
+  </section>
+
+  <section>
+    <h2>What flood insurance might cost here</h2>
+    <p class="sub">A rough scale-check from this ZIP's actual active NFIP policies — not a quote. Your real premium depends on the property's elevation, flood zone, construction, deductible and coverage. Standard homeowners insurance generally does not cover flood.</p>
+    <div class="panel">
+      <label for="coverage"><strong>Building coverage: <span id="coverageLabel">$250,000</span></strong></label>
+      <input type="range" id="coverage" min="50000" max="500000" step="10000" value="250000">
+      <p class="big" id="estimate">—</p>
+      <p id="estimateNote" class="sub"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Compare two ZIPs</h2>
+    <p class="sub">Moving, buying, or choosing where to invest? Put the ZIP above head-to-head with another one. The second ZIP is fetched live from FEMA.</p>
+    <form class="controls" id="compareForm">
+      <label>Compare against ZIP<input id="compareZip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 34983"></label>
+      <button class="btn" type="submit">Compare</button>
+    </form>
+    <div id="compareOut"></div>
+  </section>
+
+  <section>
+    <h2>Featured flood-prone ZIPs</h2>
+    <p class="sub">Twelve ZIPs computed in full from the FEMA claims and policies files. Tap any row to load it above. Sorted by claims-history score — our transparent calculation, explained below, not a FEMA rating.</p>
+    <div class="controls">
+      <label>Sort by
+        <select id="sortSel">
+          <option value="score">Claims-history score</option>
+          <option value="claims">Total claims</option>
+          <option value="totalPaid">Total paid</option>
+          <option value="claimsSince2020">Claims since 2020</option>
+          <option value="medianPremium">Typical premium</option>
+          <option value="sfhaShare">% policies in high-risk zones</option>
+        </select>
+      </label>
+      <button class="btn secondary" id="csvBtn" type="button">Download featured data (CSV)</button>
+    </div>
+    <table>
+      <thead><tr><th>ZIP</th><th>Score</th><th>Claims</th><th>Total paid</th><th>Since 2020</th><th>Peak year</th><th>Active policies</th><th>Typical premium</th></tr></thead>
+      <tbody id="featuredBody"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Flood zones, in plain English</h2>
+    <p class="sub">A ZIP code can span several zones — the zone mix above comes from where insured properties in that ZIP actually sit. Your property's own zone is on FEMA's official flood map.</p>
+    <div class="zones">
+      <div class="zone"><b>A / AE / AH / AO</b><p>High-risk floodplain (1% annual chance, the “100-year” flood). Flood insurance is usually required with a federally backed mortgage.</p></div>
+      <div class="zone"><b>V / VE</b><p>Coastal high-risk with wave action. The most hazardous mapped zone — and typically the most expensive to insure.</p></div>
+      <div class="zone"><b>X (and old B/C)</b><p>Moderate-to-low mapped risk. Not “no risk”: Houston's 77079 is mostly Zone X, yet Harvey produced 1,757 claims there in 2017.</p></div>
+    </div>
+    <p style="margin-top:16px">
+      <a href="https://msc.fema.gov/portal/resources/productsandtools" target="_blank" rel="noopener">Check your address on FEMA's Flood Map Service Center</a> ·
+      <a href="https://www.floodsmart.gov/contact" target="_blank" rel="noopener">How to buy an NFIP policy (FloodSmart)</a>
+    </p>
+  </section>
+
+  <section>
+    <h2>How the score works — and its limits</h2>
+    <div class="panel">
+      <p><strong>Claims-history score (0–100)</strong> = claims volume (35 pts, log-scaled) + share of active policies in high-risk A/V zones (30) + claims since 2020 (20, log-scaled) + average paid claim severity (15, capped at $100k). It summarizes <em>recorded insured history</em> in the ZIP. It is not a FEMA rating and not a prediction for any single property.</p>
+      <ul>
+        <li><strong>Only insured losses appear.</strong> A claim needs an NFIP policy. Private flood insurance and uninsured flooding are missing, so a ZIP with few policies can look quiet even if it floods.</li>
+        <li><strong>ZIP ≠ address.</strong> Elevation and distance to water vary street by street. Always check the official flood map for a specific property.</li>
+        <li><strong>Dollars are nominal.</strong> A 1989 payment and a 2024 payment are added as printed, with no inflation adjustment.</li>
+        <li><strong>Recent months grow.</strong> FEMA refreshes about monthly with a lag; the newest loss year is always incomplete.</li>
+      </ul>
+    </div>
+  </section>
+
+  
+
+  <footer>
+    <p>Sources: FEMA OpenFEMA NFIP Redacted Claims v3 and NFIP Redacted Policies v3 (claims as of Nov 16, 2026; policies as of Nov 11, 2026; 2,730,808 claims nationally). Live lookups query <code>www.fema.gov/api/open/v3/NfipClaims</code> and <code>NfipPolicies</code> directly. Active policies = effective on/before the dataset date and terminating after it. “Typical premium” is the median total premium among active policies. This site is for information only and is not insurance advice or a quote.</p>
+  </footer>
+</div>
+
+<script>
+var SNAPSHOT = {"zips":{"34983":{"zip":"34983","city":"Port St. Lucie","state":"FL","claims":126,"paidClaims":35,"totalPaid":206049,"avgPaid":5887,"medianPaid":2891,"claimsSince2015":24,"claimsSince2020":9,"firstYear":1979,"lastYear":2026,"peakYear":2004,"peakClaims":38,"yearly":{"2012":12,"2013":0,"2014":1,"2015":2,"2016":3,"2017":8,"2018":0,"2019":2,"2020":2,"2021":0,"2022":0,"2023":0,"2024":1,"2025":1,"2026":5},"decades":{"1970s":2,"1980s":2,"1990s":8,"2000s":77,"2010s":28,"2020s":9},"claimZones":{"X":89,"AE":22,"A06":8,"C":3,"Unknown":2,"B":2},"topEvent":"Hurricane Frances","activePolicies":511,"avgPremium":549,"medianPremium":481,"avgCoverage":238094,"policyZones":{"X":505,"AE":6},"sfhaShare":1.2,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"33139":{"zip":"33139","city":"Miami Beach","state":"FL","claims":1164,"paidClaims":592,"totalPaid":20825374,"avgPaid":35178,"medianPaid":13113,"claimsSince2015":295,"claimsSince2020":71,"firstYear":1978,"lastYear":2026,"peakYear":2009,"peakClaims":235,"yearly":{"2012":18,"2013":16,"2014":0,"2015":10,"2016":9,"2017":203,"2018":1,"2019":1,"2020":14,"2021":1,"2022":14,"2023":14,"2024":12,"2025":12,"2026":4},"decades":{"1970s":14,"1980s":55,"1990s":353,"2000s":369,"2010s":302,"2020s":71},"claimZones":{"AE":1004,"A10":77,"A14":38,"A":17,"V10":10,"A12":7},"topEvent":"Hurricane Andrew","activePolicies":2600,"avgPremium":5008,"medianPremium":2974,"avgCoverage":1648278,"policyZones":{"AE":2592,"X":4,"VE":3,"A12":1},"sfhaShare":99.8,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"33611":{"zip":"33611","city":"Tampa","state":"FL","claims":1856,"paidClaims":1450,"totalPaid":102749108,"avgPaid":70861,"medianPaid":48412,"claimsSince2015":1344,"claimsSince2020":1183,"firstYear":1978,"lastYear":2025,"peakYear":2024,"peakClaims":1151,"yearly":{"2012":6,"2013":2,"2014":5,"2015":134,"2016":2,"2017":15,"2018":4,"2019":6,"2020":7,"2021":3,"2022":6,"2023":12,"2024":1151,"2025":4,"2026":0},"decades":{"1970s":38,"1980s":198,"1990s":124,"2000s":134,"2010s":179,"2020s":1183},"claimZones":{"AE":1310,"A10":229,"X":151,"A":42,"Unknown":37,"B":29},"topEvent":"Hurricane Helene","activePolicies":4676,"avgPremium":2184,"medianPremium":1545,"avgCoverage":278960,"policyZones":{"AE":3323,"X":1029,"A":291,"VE":23,"A10":7,"V":1},"sfhaShare":78.0,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"33901":{"zip":"33901","city":"Fort Myers","state":"FL","claims":554,"paidClaims":411,"totalPaid":45963303,"avgPaid":111833,"medianPaid":59705,"claimsSince2015":426,"claimsSince2020":384,"firstYear":1978,"lastYear":2024,"peakYear":2022,"peakClaims":291,"yearly":{"2012":0,"2013":2,"2014":0,"2015":1,"2016":0,"2017":37,"2018":1,"2019":3,"2020":0,"2021":1,"2022":291,"2023":1,"2024":91,"2025":0,"2026":0},"decades":{"1970s":3,"1980s":66,"1990s":17,"2000s":40,"2010s":44,"2020s":384},"claimZones":{"AE":368,"X":50,"A10":35,"VE":30,"B":22,"Unknown":17},"topEvent":"Hurricane Ian","activePolicies":719,"avgPremium":3219,"medianPremium":1358,"avgCoverage":487517,"policyZones":{"AE":392,"X":300,"VE":23,"A":3,"B":1},"sfhaShare":58.1,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"77079":{"zip":"77079","city":"Houston","state":"TX","claims":3384,"paidClaims":2899,"totalPaid":430085876,"avgPaid":148357,"medianPaid":82238,"claimsSince2015":2041,"claimsSince2020":33,"firstYear":1978,"lastYear":2025,"peakYear":2017,"peakClaims":1757,"yearly":{"2012":25,"2013":4,"2014":5,"2015":66,"2016":167,"2017":1757,"2018":3,"2019":15,"2020":6,"2021":4,"2022":9,"2023":0,"2024":11,"2025":3,"2026":0},"decades":{"1970s":25,"1980s":161,"1990s":392,"2000s":720,"2010s":2053,"2020s":33},"claimZones":{"X":2637,"AE":462,"C":168,"A":38,"A06":22,"Unknown":14},"topEvent":"Hurricane Harvey","activePolicies":3715,"avgPremium":956,"medianPremium":981,"avgCoverage":265533,"policyZones":{"X":3261,"AE":454},"sfhaShare":12.2,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"70122":{"zip":"70122","city":"New Orleans","state":"LA","claims":15567,"paidClaims":13533,"totalPaid":1076073172,"avgPaid":79515,"medianPaid":71000,"claimsSince2015":383,"claimsSince2020":279,"firstYear":1978,"lastYear":2026,"peakYear":2005,"peakClaims":9626,"yearly":{"2012":172,"2013":5,"2014":2,"2015":4,"2016":9,"2017":57,"2018":1,"2019":33,"2020":34,"2021":195,"2022":7,"2023":4,"2024":31,"2025":5,"2026":3},"decades":{"1970s":246,"1980s":1302,"1990s":3037,"2000s":10410,"2010s":293,"2020s":279},"claimZones":{"AE":3934,"A07":3022,"A05":2107,"B":1324,"A10":1076,"A03":858},"topEvent":"Hurricane Katrina","activePolicies":6058,"avgPremium":1048,"medianPremium":985,"avgCoverage":228304,"policyZones":{"X":3421,"AE":2576,"A05":19,"A07":18,"B":17,"A02":6},"sfhaShare":43.2,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"70043":{"zip":"70043","city":"Chalmette","state":"LA","claims":12004,"paidClaims":11062,"totalPaid":1167886080,"avgPaid":105576,"medianPaid":105000,"claimsSince2015":110,"claimsSince2020":84,"firstYear":1978,"lastYear":2025,"peakYear":2005,"peakClaims":8537,"yearly":{"2012":131,"2013":4,"2014":4,"2015":3,"2016":3,"2017":3,"2018":2,"2019":15,"2020":16,"2021":59,"2022":3,"2023":1,"2024":4,"2025":1,"2026":0},"decades":{"1970s":812,"1980s":1402,"1990s":632,"2000s":8890,"2010s":184,"2020s":84},"claimZones":{"B":3361,"A01":2397,"X":2026,"A03":1182,"A02":1140,"AE":1050},"topEvent":"Hurricane Katrina","activePolicies":3917,"avgPremium":957,"medianPremium":943,"avgCoverage":236885,"policyZones":{"X":2514,"AE":1240,"B":128,"A03":21,"A02":12,"A01":2},"sfhaShare":32.6,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"77550":{"zip":"77550","city":"Galveston","state":"TX","claims":8121,"paidClaims":6544,"totalPaid":319492839,"avgPaid":48822,"medianPaid":18046,"claimsSince2015":637,"claimsSince2020":108,"firstYear":1979,"lastYear":2025,"peakYear":2008,"peakClaims":5400,"yearly":{"2012":2,"2013":1,"2014":0,"2015":17,"2016":8,"2017":468,"2018":19,"2019":17,"2020":26,"2021":10,"2022":0,"2023":0,"2024":71,"2025":1,"2026":0},"decades":{"1970s":73,"1980s":1195,"1990s":435,"2000s":5747,"2010s":563,"2020s":108},"claimZones":{"AE":3289,"A11":1222,"A12":1023,"X":813,"A17":526,"VE":350},"topEvent":"Hurricane Ike","activePolicies":5218,"avgPremium":1809,"medianPremium":1086,"avgCoverage":287975,"policyZones":{"AE":4522,"X":319,"VE":299,"AO":71,"AOB":3,"A":2},"sfhaShare":93.9,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"29401":{"zip":"29401","city":"Charleston","state":"SC","claims":3216,"paidClaims":2726,"totalPaid":78568136,"avgPaid":28822,"medianPaid":15876,"claimsSince2015":1336,"claimsSince2020":68,"firstYear":1978,"lastYear":2025,"peakYear":1989,"peakClaims":1397,"yearly":{"2012":10,"2013":3,"2014":3,"2015":203,"2016":510,"2017":544,"2018":5,"2019":6,"2020":7,"2021":1,"2022":0,"2023":44,"2024":11,"2025":5,"2026":0},"decades":{"1970s":82,"1980s":1568,"1990s":176,"2000s":36,"2010s":1286,"2020s":68},"claimZones":{"AE":1427,"A14":1141,"A07":428,"VE":66,"B":37,"A13":28},"topEvent":"Hurricane Hugo","activePolicies":2023,"avgPremium":2578,"medianPremium":1882,"avgCoverage":437805,"policyZones":{"AE":1692,"X":269,"VE":60,"A14":2},"sfhaShare":86.7,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"23510":{"zip":"23510","city":"Norfolk","state":"VA","claims":280,"paidClaims":234,"totalPaid":7248703,"avgPaid":30977,"medianPaid":13785,"claimsSince2015":41,"claimsSince2020":10,"firstYear":1978,"lastYear":2026,"peakYear":2009,"peakClaims":59,"yearly":{"2012":8,"2013":2,"2014":6,"2015":5,"2016":25,"2017":1,"2018":0,"2019":0,"2020":1,"2021":0,"2022":2,"2023":1,"2024":0,"2025":4,"2026":2},"decades":{"1970s":4,"1980s":10,"1990s":46,"2000s":139,"2010s":71,"2020s":10},"claimZones":{"AE":141,"A04":101,"C":14,"A06":10,"B":5,"X":5},"topEvent":"November 2009 Nor'easter","activePolicies":252,"avgPremium":1531,"medianPremium":944,"avgCoverage":997463,"policyZones":{"AE":193,"X":40,"AH":12,"VE":4,"A06":2,"A04":1},"sfhaShare":84.1,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"11231":{"zip":"11231","city":"Brooklyn","state":"NY","claims":297,"paidClaims":240,"totalPaid":22638452,"avgPaid":94327,"medianPaid":38264,"claimsSince2015":62,"claimsSince2020":58,"firstYear":1978,"lastYear":2026,"peakYear":2012,"peakClaims":181,"yearly":{"2012":181,"2013":1,"2014":6,"2015":0,"2016":1,"2017":0,"2018":2,"2019":1,"2020":1,"2021":40,"2022":0,"2023":14,"2024":0,"2025":1,"2026":2},"decades":{"1970s":3,"1980s":4,"1990s":4,"2000s":13,"2010s":215,"2020s":58},"claimZones":{"AE":189,"X":54,"A06":20,"A":12,"Unknown":8,"A07":8},"topEvent":"Hurricane Sandy","activePolicies":467,"avgPremium":2295,"medianPremium":1156,"avgCoverage":378172,"policyZones":{"AE":287,"X":180},"sfhaShare":61.5,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"},"90210":{"zip":"90210","city":"Beverly Hills","state":"CA","claims":435,"paidClaims":199,"totalPaid":3054574,"avgPaid":15350,"medianPaid":5989,"claimsSince2015":32,"claimsSince2020":23,"firstYear":1978,"lastYear":2025,"peakYear":1980,"peakClaims":74,"yearly":{"2012":0,"2013":0,"2014":1,"2015":0,"2016":0,"2017":7,"2018":1,"2019":1,"2020":0,"2021":3,"2022":0,"2023":10,"2024":9,"2025":1,"2026":0},"decades":{"1970s":25,"1980s":125,"1990s":201,"2000s":47,"2010s":14,"2020s":23},"claimZones":{"C":168,"X":158,"Unknown":89,"A":9,"B":7,"D":2},"topEvent":"Flooding","activePolicies":251,"avgPremium":891,"medianPremium":866,"avgCoverage":248012,"policyZones":{"X":231,"D":19,"AH":1},"sfhaShare":0.4,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"}},"national":{"claimsTotal":2730808,"claimsAsOf":"2026-11-16","policiesAsOf":"2026-11-11"}};
+var CITY = {}; Object.keys(SNAPSHOT.zips).forEach(function(z){ CITY[z]=SNAPSHOT.zips[z].city; });
+var cache = {}; Object.keys(SNAPSHOT.zips).forEach(function(z){ cache[z]=SNAPSHOT.zips[z]; });
+var current = SNAPSHOT.zips["33611"];
+
+function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+function money(n){
+  if(n>=1e9) return "$"+(n/1e9).toFixed(2)+"B";
+  if(n>=1e6) return "$"+(n/1e6).toFixed(1)+"M";
+  if(n>=1e3) return "$"+fmt(n);
+  return "$"+fmt(n);
+}
+function score(d){
+  var vol = 35*Math.min(1, Math.log10(d.claims+1)/4.2);
+  var zone = 30*(d.sfhaShare||0)/100;
+  var recent = 20*Math.min(1, Math.log10(d.claimsSince2020+1)/3);
+  var sev = 15*Math.min(1,(d.avgPaid||0)/100000);
+  return Math.round(vol+zone+recent+sev);
+}
+function band(s){ return s>=85?"Severe history":s>=65?"High":s>=45?"Elevated":s>=25?"Moderate":"Lower history"; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+function render(d){
+  current = d;
+  var s = score(d);
+  var years = Object.keys(d.yearly).sort();
+  var maxY = Math.max.apply(null, years.map(function(y){return d.yearly[y];}).concat([1]));
+  var chart = years.map(function(y){
+    var n=d.yearly[y], h=Math.max(1,Math.round(130*n/maxY));
+    return '<div class="col'+(Number(y)===d.peakYear?' peak':'')+'" title="'+y+': '+fmt(n)+' claims"><small>'+(n>=100?fmt(n):'')+'</small><i style="height:'+h+'px"></i><em>'+y+'</em></div>';
+  }).join("");
+  var zoneRows = Object.keys(d.policyZones).slice(0,5).map(function(z){
+    var pct = d.activePolicies? Math.round(100*d.policyZones[z]/d.activePolicies):0;
+    return '<div class="zonerow"><strong>Zone '+esc(z)+'</strong><div class="zbar"><i style="width:'+pct+'%"></i></div><span>'+pct+'% of policies</span></div>';
+  }).join("") || '<p class="sub">No active NFIP policies found in this ZIP.</p>';
+  var place = (d.city? esc(d.city)+", ":"") + esc(d.state||"");
+  var interp = d.claims===0
+    ? "FEMA records no NFIP claims in this ZIP. That can mean low flood history — or simply few insured properties. Check the official flood map before drawing conclusions."
+    : "Since "+d.firstYear+", insured properties in "+d.zip+" have filed "+fmt(d.claims)+" NFIP flood claims and been paid "+money(d.totalPaid)+
+      ". The worst year was "+d.peakYear+" with "+fmt(d.peakClaims)+" claims"+(d.topEvent? " (most-claimed event on record: "+esc(d.topEvent)+")":"")+
+      ". "+fmt(d.claimsSince2020)+" claims have come since 2020, and "+(d.sfhaShare||0)+"% of the "+fmt(d.activePolicies)+" currently active policies sit in high-risk A/V flood zones.";
+  document.getElementById("resultPanel").innerHTML =
+    '<div class="result-head"><div><h2>'+d.zip+(place?' · '+place:'')+'</h2>'+
+    '<p class="sub" style="margin:0">NFIP claims '+d.firstYear+'–'+d.lastYear+' · data as of '+esc(d.claimsAsOf||"")+'</p></div>'+
+    '<div class="score"><div class="score-num">'+s+'</div><div class="score-band">'+band(s)+'</div>'+
+    '<div class="meter"><i style="width:'+s+'%"></i></div><span class="sub">claims-history score / 100</span></div></div>'+
+    '<div class="kpis">'+
+      '<div class="kpi"><b>'+fmt(d.claims)+'</b><span>total claims filed</span></div>'+
+      '<div class="kpi"><b>'+money(d.totalPaid)+'</b><span>total paid (building + contents + ICC)</span></div>'+
+      '<div class="kpi"><b>'+money(d.avgPaid)+'</b><span>average paid claim (median '+money(d.medianPaid)+')</span></div>'+
+      '<div class="kpi"><b>'+fmt(d.claimsSince2020)+'</b><span>claims since 2020</span></div>'+
+      '<div class="kpi"><b>'+d.peakYear+'</b><span>peak year — '+fmt(d.peakClaims)+' claims</span></div>'+
+      '<div class="kpi"><b>'+fmt(d.activePolicies)+'</b><span>active NFIP policies</span></div>'+
+      '<div class="kpi"><b>'+(d.medianPremium?money(d.medianPremium)+"/yr":"—")+'</b><span>typical (median) premium</span></div>'+
+      '<div class="kpi"><b>'+(d.sfhaShare||0)+'%</b><span>of policies in high-risk A/V zones</span></div>'+
+    '</div>'+
+    '<p>'+interp+'</p>'+
+    '<div class="grid2"><div><h3>Claims by year of loss, 2012–2026</h3><div class="chart">'+chart+'</div>'+
+    '<p class="sub">Orange bar = peak year. The newest year is incomplete — FEMA refreshes monthly with a lag.</p></div>'+
+    '<div><h3>Where active policies sit</h3>'+zoneRows+
+    '<div class="note"><strong>Before you buy or renew:</strong> check this property on FEMA\'s flood map, ask the seller/agent about prior flood claims and elevation certificates, and get both NFIP and private-market quotes — prices vary widely by property.</div></div></div>';
+  updateEstimate();
+}
+
+function updateEstimate(){
+  var cov = Number(document.getElementById("coverage").value);
+  document.getElementById("coverageLabel").textContent = money(cov);
+  var d = current;
+  if(!d.medianPremium || !d.avgCoverage){
+    document.getElementById("estimate").textContent = "No active-policy data for this ZIP";
+    document.getElementById("estimateNote").textContent = "FEMA shows no active NFIP policies here to scale from. Get a quote through FloodSmart or a private flood insurer.";
+    return;
+  }
+  var ratio = Math.max(0.4, Math.min(2.5, cov/d.avgCoverage));
+  var est = d.medianPremium*ratio;
+  document.getElementById("estimate").textContent = money(est*0.6)+" – "+money(est*1.4)+" / year";
+  document.getElementById("estimateNote").textContent =
+    "Scaled from the median premium of "+money(d.medianPremium)+"/yr among "+fmt(d.activePolicies)+" active NFIP policies in "+d.zip+
+    " (average building coverage "+money(d.avgCoverage)+"). Elevation, zone and deductible can move a real quote far outside this range.";
+}
+
+/* ---- Live FEMA lookup ---- */
+var API = "https://www.fema.gov/api/open/v3/";
+function apiGet(ds, params){
+  var qs = Object.keys(params).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(params[k]);}).join("&");
+  return fetch(API+ds+"?"+qs).then(function(r){ if(!r.ok) throw new Error("FEMA API "+r.status); return r.json(); });
+}
+function paged(ds, filter, select){
+  var rows=[], skip=0;
+  function step(){
+    return apiGet(ds, {"$top":10000,"$skip":skip,"$filter":filter,"$select":select,"$count":"true"}).then(function(d){
+      var batch = d[ds]||[]; rows = rows.concat(batch);
+      if(rows.length < d.metadata.count && batch.length){ skip+=10000; return step(); }
+      return rows;
+    });
+  }
+  return step();
+}
+function median(a){ if(!a.length) return 0; a=a.slice().sort(function(x,y){return x-y;}); return a[Math.floor(a.length/2)]; }
+function aggregate(zip, claims, pols, asOf){
+  function paid(c){ return (c.amountPaidOnBuildingClaim||0)+(c.amountPaidOnContentsClaim||0)+(c.amountPaidOnIncreasedCostOfComplianceClaim||0); }
+  var paidClaims = claims.filter(function(c){return paid(c)>0;});
+  var years={}, zones={}, polZones={}, events={}, states={};
+  claims.forEach(function(c){
+    if(c.yearOfLoss) years[c.yearOfLoss]=(years[c.yearOfLoss]||0)+1;
+    var z=c.ratedFloodZone||"Unknown"; zones[z]=(zones[z]||0)+1;
+    if(c.floodEvent) events[c.floodEvent]=(events[c.floodEvent]||0)+1;
+    if(c.state) states[c.state]=(states[c.state]||0)+1;
+  });
+  pols.forEach(function(p){ var z=p.floodZoneCurrent||p.ratedFloodZone||"Unknown"; polZones[z]=(polZones[z]||0)+1; });
+  function top(o,n){ return Object.keys(o).sort(function(a,b){return o[b]-o[a];}).slice(0,n).reduce(function(r,k){r[k]=o[k];return r;},{}); }
+  var yearly={}; for(var y=2012;y<=2026;y++) yearly[y]=years[y]||0;
+  var peakYear=null,peakClaims=0;
+  Object.keys(years).forEach(function(y){ if(years[y]>peakClaims){peakClaims=years[y];peakYear=Number(y);} });
+  var premiums=pols.map(function(p){return p.totalInsurancePremiumOfThePolicy;}).filter(Boolean);
+  var cover=pols.map(function(p){return p.totalBuildingInsuranceCoverage;}).filter(Boolean);
+  var sfha=Object.keys(polZones).reduce(function(s,z){return s+(z&&"AV".indexOf(z[0])>=0?polZones[z]:0);},0);
+  var totalPaid=claims.reduce(function(s,c){return s+paid(c);},0);
+  return {
+    zip:zip, city:CITY[zip]||"", state:Object.keys(top(states,1))[0]||(pols[0]&&pols[0].propertyState)||"",
+    claims:claims.length, paidClaims:paidClaims.length, totalPaid:Math.round(totalPaid),
+    avgPaid:paidClaims.length?Math.round(totalPaid/paidClaims.length):0,
+    medianPaid:Math.round(median(paidClaims.map(paid))),
+    claimsSince2015:claims.filter(function(c){return c.yearOfLoss>=2015;}).length,
+    claimsSince2020:claims.filter(function(c){return c.yearOfLoss>=2020;}).length,
+    firstYear:claims.length?Math.min.apply(null,Object.keys(years).map(Number)):null,
+    lastYear:claims.length?Math.max.apply(null,Object.keys(years).map(Number)):null,
+    peakYear:peakYear, peakClaims:peakClaims, yearly:yearly,
+    claimZones:top(zones,6), topEvent:Object.keys(top(events,1))[0]||"",
+    activePolicies:pols.length,
+    avgPremium:premiums.length?Math.round(premiums.reduce(function(a,b){return a+b;},0)/premiums.length):0,
+    medianPremium:Math.round(median(premiums)),
+    avgCoverage:cover.length?Math.round(cover.reduce(function(a,b){return a+b;},0)/cover.length):0,
+    policyZones:top(polZones,6), sfhaShare:pols.length?Math.round(1000*sfha/pols.length)/10:0,
+    claimsAsOf:claims.length&&claims[0].asOfDate?claims[0].asOfDate.slice(0,10):asOf, policiesAsOf:asOf
+  };
+}
+function fetchZip(zip){
+  if(cache[zip]) return Promise.resolve(cache[zip]);
+  var claimSel="reportedZipCode,state,yearOfLoss,amountPaidOnBuildingClaim,amountPaidOnContentsClaim,amountPaidOnIncreasedCostOfComplianceClaim,ratedFloodZone,floodEvent,asOfDate";
+  var polSel="reportedZipCode,propertyState,ratedFloodZone,floodZoneCurrent,totalInsurancePremiumOfThePolicy,totalBuildingInsuranceCoverage,asOfDate";
+  return apiGet("NfipPolicies",{"$top":1,"$filter":"reportedZipCode eq '"+zip+"'","$select":"asOfDate","$orderby":"asOfDate desc"})
+    .then(function(probe){
+      var asOf = probe.NfipPolicies.length? probe.NfipPolicies[0].asOfDate.slice(0,10) : "2026-11-11";
+      return Promise.all([
+        paged("NfipClaims","reportedZipCode eq '"+zip+"'",claimSel),
+        paged("NfipPolicies","reportedZipCode eq '"+zip+"' and policyEffectiveDate le '"+asOf+"' and policyTerminationDate gt '"+asOf+"'",polSel)
+      ]).then(function(r){
+        var d=aggregate(zip,r[0],r[1],asOf); cache[zip]=d; return d;
+      });
+    });
+}
+
+/* ---- Wiring ---- */
+var statusEl=document.getElementById("liveStatus");
+document.getElementById("searchForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var zip=document.getElementById("zipInput").value.trim();
+  if(!/^\d{5}$/.test(zip)){ statusEl.innerHTML='<span class="error">Enter a 5-digit ZIP code.</span>'; return; }
+  var btn=document.getElementById("searchBtn"); btn.disabled=true; btn.textContent="Fetching from FEMA…";
+  fetchZip(zip).then(function(d){
+    render(d);
+    statusEl.textContent = SNAPSHOT.zips[zip] ? "Showing baked-in FEMA figures for "+zip+" (claims as of "+d.claimsAsOf+")." :
+      "Live from FEMA: "+fmt(d.claims)+" claims and "+fmt(d.activePolicies)+" active policies found for "+zip+" (claims as of "+d.claimsAsOf+").";
+    document.getElementById("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  }).catch(function(err){
+    statusEl.innerHTML='<span class="error">Could not reach the FEMA API ('+esc(err.message)+'). Featured ZIPs below still work from the baked-in snapshot.</span>';
+  }).then(function(){ btn.disabled=false; btn.textContent="Check flood history"; });
+});
+
+var chipsEl=document.getElementById("chips");
+["33611 Tampa","70122 New Orleans","77079 Houston","33139 Miami Beach","34983 Port St. Lucie","90210 Beverly Hills"].forEach(function(label){
+  var b=document.createElement("button"); b.type="button"; b.textContent=label;
+  b.addEventListener("click",function(){
+    document.getElementById("zipInput").value=label.slice(0,5);
+    document.getElementById("searchForm").dispatchEvent(new Event("submit",{cancelable:true}));
+  });
+  chipsEl.appendChild(b);
+});
+
+document.getElementById("coverage").addEventListener("input",updateEstimate);
+
+document.getElementById("compareForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var zip=document.getElementById("compareZip").value.trim(), out=document.getElementById("compareOut");
+  if(!/^\d{5}$/.test(zip)){ out.innerHTML='<p class="error">Enter a 5-digit ZIP code.</p>'; return; }
+  out.innerHTML='<p class="sub">Fetching '+zip+' from FEMA…</p>';
+  fetchZip(zip).then(function(b){
+    var a=current;
+    function row(label,fa,fb){ return '<tr><td data-label="">'+label+'</td><td data-label="'+a.zip+'">'+fa+'</td><td data-label="'+b.zip+'">'+fb+'</td></tr>'; }
+    out.innerHTML='<table><thead><tr><th></th><th>'+a.zip+(a.city?" "+esc(a.city):"")+'</th><th>'+b.zip+(b.city?" "+esc(b.city):"")+'</th></tr></thead><tbody>'+
+      row("Claims-history score",score(a)+" ("+band(score(a))+")",score(b)+" ("+band(score(b))+")")+
+      row("Total claims",fmt(a.claims),fmt(b.claims))+
+      row("Total paid",money(a.totalPaid),money(b.totalPaid))+
+      row("Claims since 2020",fmt(a.claimsSince2020),fmt(b.claimsSince2020))+
+      row("Peak year",a.peakYear+" ("+fmt(a.peakClaims)+")",b.peakYear+" ("+fmt(b.peakClaims)+")")+
+      row("Active policies",fmt(a.activePolicies),fmt(b.activePolicies))+
+      row("Typical premium",a.medianPremium?money(a.medianPremium)+"/yr":"—",b.medianPremium?money(b.medianPremium)+"/yr":"—")+
+      row("% policies in A/V zones",(a.sfhaShare||0)+"%",(b.sfhaShare||0)+"%")+
+      '</tbody></table>';
+  }).catch(function(err){ out.innerHTML='<p class="error">Could not fetch '+zip+' from FEMA ('+esc(err.message)+').</p>'; });
+});
+
+function renderFeatured(){
+  var key=document.getElementById("sortSel").value;
+  var rows=Object.keys(SNAPSHOT.zips).map(function(z){return SNAPSHOT.zips[z];});
+  rows.sort(function(a,b){ return (key==="score"?score(b)-score(a):b[key]-a[key]); });
+  document.getElementById("featuredBody").innerHTML=rows.map(function(d){
+    return '<tr data-zip="'+d.zip+'" tabindex="0"><td data-label=""><strong>'+d.zip+'</strong> '+esc(d.city)+', '+esc(d.state)+'</td>'+
+    '<td data-label="Score"><span class="pill">'+score(d)+' · '+band(score(d))+'</span></td>'+
+    '<td data-label="Claims">'+fmt(d.claims)+'</td><td data-label="Total paid">'+money(d.totalPaid)+'</td>'+
+    '<td data-label="Since 2020">'+fmt(d.claimsSince2020)+'</td><td data-label="Peak year">'+d.peakYear+'</td>'+
+    '<td data-label="Active policies">'+fmt(d.activePolicies)+'</td>'+
+    '<td data-label="Typical premium">'+money(d.medianPremium)+'/yr</td></tr>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#featuredBody tr"),function(tr){
+    function load(){ document.getElementById("zipInput").value=tr.dataset.zip; render(cache[tr.dataset.zip]);
+      document.getElementById("resultPanel").scrollIntoView({behavior:"smooth"}); }
+    tr.addEventListener("click",load);
+    tr.addEventListener("keydown",function(e){ if(e.key==="Enter") load(); });
+  });
+}
+document.getElementById("sortSel").addEventListener("change",renderFeatured);
+
+document.getElementById("csvBtn").addEventListener("click",function(){
+  var head="zip,city,state,score,claims,total_paid,avg_paid,claims_since_2020,peak_year,peak_claims,active_policies,median_premium,sfha_share_pct,claims_as_of\n";
+  var body=Object.keys(SNAPSHOT.zips).map(function(z){var d=SNAPSHOT.zips[z];
+    return [d.zip,'"'+d.city+'"',d.state,score(d),d.claims,d.totalPaid,d.avgPaid,d.claimsSince2020,d.peakYear,d.peakClaims,d.activePolicies,d.medianPremium,d.sfhaShare,d.claimsAsOf].join(",");
+  }).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([head+body],{type:"text/csv"}));
+  a.download="flood-claims-featured-zips.csv"; a.click(); URL.revokeObjectURL(a.href);
+});
+
+document.getElementById("copyBtn")&&document.getElementById("copyBtn").addEventListener("click",function(){
+  var text=document.getElementById("workflow").textContent;
+  function done(){ document.getElementById("copyMsg").textContent=" Copied."; }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done,function(){}); }
+  else{ var t=document.createElement("textarea"); t.value=text; document.body.appendChild(t); t.select();
+    try{document.execCommand("copy");done();}catch(e){} t.remove(); }
+});
+
+/* Init */
+var feat=Object.keys(SNAPSHOT.zips).map(function(z){return SNAPSHOT.zips[z];});
+document.getElementById("natClaims").textContent=fmt(SNAPSHOT.national.claimsTotal);
+document.getElementById("featClaims").textContent=fmt(feat.reduce(function(s,d){return s+d.claims;},0));
+document.getElementById("featPaid").textContent=money(feat.reduce(function(s,d){return s+d.totalPaid;},0));
+renderFeatured();
+render(current);
+</script>
+</body>
+</html>

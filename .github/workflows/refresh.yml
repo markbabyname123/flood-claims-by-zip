@@ -16,7 +16,7 @@ permissions:
 concurrency: { group: refresh, cancel-in-progress: false }
 env:
   SITE_NAME: "Flood Claims by ZIP"
-  SITE_URL: "https://flood-claims-by-zip.pages.dev"
+  SITE_URL: "https://floodclaimsbyzip.com"
   GH_TOKEN: ${{ github.token }}
 
 jobs:
